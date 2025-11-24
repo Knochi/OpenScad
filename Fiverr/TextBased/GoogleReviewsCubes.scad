@@ -7,48 +7,99 @@ cubeRecess=1;
 cubeFrameWdth=3;
 letterSizeRel=0.7; //[0:0.05:1]
 
+/* [Cube 1] */
+//position in cube units
+cube1Pos=[0,0,0];
+cube1FgCol="red"; //color
+cube1BgCol="ivory"; //color
+cube1Letter= "A";
+cube1CstmTxt= "Tap Here!";
+cube1QRFace= "none"; //["none","front","back","left","right","top","bottom"]
+cube1LtrFace= "front"; //["none","front","back","left","right","top","bottom"]
+cube1TxtFace= "none"; //["none","front","back","left","right","top","bottom"]
+
+/* [Cube 2] */
+//position in cube units
+cube2Pos=[1,0,0];
+cube2FgCol="blue"; //color
+cube2BgCol="ivory"; //color
+cube2Letter= "B";
+cube2CstmTxt= "Tap Here!";
+cube2QRFace= "none"; //["none","front","back","left","right","top","bottom"]
+cube2LtrFace= "front"; //["none","front","back","left","right","top","bottom"]
+cube2TxtFace= "none"; //["none","front","back","left","right","top","bottom"]
+
+/* [Cube 3] */
+//position in cube units
+cube3Pos=[0.5,0,1];
+cube3FgCol="green"; //color
+cube3BgCol="ivory"; //color
+cube3Letter= "C";
+cube3CstmTxt= "Tap Here!";
+cube3QRFace= "top"; //["none","front","back","left","right","top","bottom"]
+cube3LtrFace= "front"; //["none","front","back","left","right","top","bottom"]
+cube3TxtFace= "none"; //["none","front","back","left","right","top","bottom"]
+
 /* [Text] */
-letters=["A","B","C"];
-txtColors=["red","green","blue"];
-baseColor="ivory";
+txtColor="black";
 placeID="ChIJDfMq1yrquEcRLeQOW6q4Vo0"; 
 codeColor="black";
 
 /* [Hidden] */
 linkText=str("search.google.com/local/writereview?placeid=",placeID);
-qrOffset=[cubeCornerRad+cubeFrameWdth,cubeCornerRad+cubeFrameWdth,-cubeRecess];
 qrSize=cubeSize-cubeCornerRad*2-cubeFrameWdth*2;
+fudge=0.1;
+
+bgColors=[cube1BgCol,cube2BgCol,cube3BgCol];
+fgColors=[cube1FgCol,cube2FgCol,cube3FgCol];
+cubePos=[cubeUnits2mm(cube1Pos),cubeUnits2mm(cube2Pos),cubeUnits2mm(cube3Pos)];
+cubeQRs=[cube1QRFace,cube2QRFace,cube3QRFace];
+cubeLtrsFc=[cube1LtrFace,cube2LtrFace,cube3LtrFace];
+cubeLtrs=[cube1Letter,cube2Letter,cube3Letter];
+cubeTxts=[cube1CstmTxt,cube2CstmTxt,cube3CstmTxt];
+cubeTxtsFc=[cube1TxtFace,cube2TxtFace,cube3TxtFace];
 
 echo(linkText);
 
-$fn=20;
+$fn=50;
+
 
 for (i=[0:2]){
-  if (i<2)
-    translate([i*cubeSize,0,0]) kidsCube(letters[i],baseColor,txtColors[i]);
-  else
-    translate([cubeSize/2,0,cubeSize]) kidsCube(letters[i],baseColor,txtColors[i]);
+  // place cubes
+  translate(cubePos[i]){
+    kidsCube(bgColors[i],fgColors[i]);
+    // place QR code(s)
+    color(codeColor) placeOnFace(cubeQRs[i]) 
+      qr(linkText, error_correction="M", width=qrSize, height=qrSize, thickness=0, center=true, mask_pattern=0, encoding="UTF-8");
+    // place Letters
+    color(fgColors[i]) placeOnFace(cubeLtrsFc[i])
+      text(cubeLtrs[i],size=cubeSize*letterSizeRel,halign="center",valign="center");
+    // place Cstm Text
+    color(txtColor) placeOnFace(cubeTxtsFc[i])
+      text(cubeTxts[i],size=cubeSize*letterSizeRel,halign="center",valign="center");
   }
-  
-color(codeColor)  
-  translate([cubeSize/2,0,cubeSize*2]+qrOffset) 
-    qr(linkText, error_correction="M", width=qrSize, height=qrSize, thickness=cubeRecess, center=false, mask_pattern=0, encoding="UTF-8") ;
+}
 
-module kidsCube(letter="A", baseColor="ivory", txtColor="red",center=false){
+
+  
+    
+
+module kidsCube(bgColor="ivory", fgColor="red",center=false){
   cntrOffset= center ? [0,0,0] : [cubeSize/2,cubeSize/2,cubeSize/2];
   faceSize=cubeSize-cubeCornerRad*2-cubeFrameWdth;
+  
   translate(cntrOffset){
-    color(txtColor) difference(){
+    color(fgColor) difference(){
       roundedCube(cubeSize,cubeCornerRad);
       for (i=[0:2]){
-        inSize = (i==0) ? [cubeSize,faceSize,faceSize] : 
-                 (i==1) ? [faceSize,cubeSize,faceSize] :
-                          [faceSize,faceSize,cubeSize];
+        inSize = (i==0) ? [cubeSize+fudge,faceSize,faceSize] : 
+                 (i==1) ? [faceSize,cubeSize+fudge,faceSize] :
+                          [faceSize,faceSize,cubeSize+fudge];
         cube(inSize,true);
         }
     }
-    color(baseColor) roundedCube(cubeSize-cubeRecess,cubeCornerRad-cubeRecess);
-    color(txtColor) rotate([90,0,0]) translate([0,0,cubeSize/2-cubeRecess]) linear_extrude(cubeRecess) 
+    color(bgColor) roundedCube(cubeSize-cubeRecess*2,cubeCornerRad-cubeRecess*2);
+    *color(fgColor) rotate([90,0,0]) translate([0,0,cubeSize/2-cubeRecess]) linear_extrude(cubeRecess) 
       text(letter,size=cubeSize*letterSizeRel,halign="center",valign="center");
     }
 }
@@ -57,6 +108,33 @@ module roundedCube(size=50, cornerRad=3){
   hull() for (ix=[-1,1],iy=[-1,1],iz=[-1,1])
       translate([ix*(size/2-cornerRad),iy*(size/2-cornerRad),iz*(size/2-cornerRad)]) sphere(cornerRad);
 }
+
+//place a child depending on face left,right,top,.. etc.
+//child is expected a 2D object, centered, flat on X-Y plane
+*placeOnFace("back") text("TEST",valign="center",halign="center");
+module placeOnFace(face="none",center=false){
+
+  cntrOffset= center ? [0,0,0] : [cubeSize/2,cubeSize/2,cubeSize/2];
+  
+  dict = object(
+    left =  [90,0,-90],
+    right = [90,0,90],
+    front = [90,0,0],
+    back  = [-90,180,0],
+    top   = [0,0,0],
+    bottom= [180,0,0]
+    );
+  if (face!="none")
+    translate(cntrOffset)
+      rotate(dict[face]) translate([0,0,cubeSize/2-cubeRecess]) linear_extrude(cubeRecess) children();
+}
+
+function cubeUnits2mm(cubeUnits)=let(
+  x= cubeUnits.x * cubeSize,
+  y= cubeUnits.y * cubeSize,
+  z= cubeUnits.z * cubeSize,
+) [x,y,z];
+
 
 //
 // Automatically generated by generate.py.
