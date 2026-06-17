@@ -12,6 +12,21 @@ $fn=70;
      translate([0,0,-fudge]) cylinder(d=4.3,h=10.4);
    }
  }
+ !nutBig();
+ module nutBig(){
+  color("gold") difference(){
+     union(){
+       cylinder(d=11,h=6.2);
+       cylinder(d=7.15,h=14.7);
+       translate([0,0,14.7]) cylinder(d=8.6,h=5.3);
+       cylinder(d=3.6,h=23.4);
+     } 
+     translate([0,0,-fudge]){
+      cylinder(d=4.3,h=16.7+fudge);
+      cylinder(d=8.6,h=2.25+fudge);
+     }
+   }
+ }
  
  knob();
  module knob(){
