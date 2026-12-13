@@ -4,7 +4,7 @@ batBoxDims=[68,19,64.5];
 batBoxRad=2;
 batBoxCblPos=[-34,-2.1,-23.75];
 batBoxCblDias=1.5;
-batBoxBtnPos=[-29,-9.5,21.75];
+batBoxBtnPos=[-28.5,-9.5,21.75];
 batBoxBtnDims=[4,1.5,7.5];
 batBoxWallThck=2; //just for btn cutout
 batBoxConDia=5.8;
@@ -24,7 +24,8 @@ hldr2BtnSpcng=0.5;
 
 /* [Cable Spool] */
 cblSpoolRad=3;
-cblSpoolThck=5;
+cblSpoolThck=10;
+cblSpoolHght=44;
 
 /* [WindowFrame] */
 //distance front to frame
@@ -66,7 +67,6 @@ module batBox(){
 
 module holder(){
   slitLen=hldrBxDims.z/2-batBoxCblPos.z+batBoxCblDias/2;
-  cblSpoolHght=30;
   cblSpoolZPos=-hldrBxDims.z/2+cblSpoolHght/2+batBoxRad+hldrWallThck+hldr2BoxSpcng;
   //body
   rotate([0,-90,0])
@@ -83,8 +83,9 @@ module holder(){
           #translate([-slitLen/2+batBoxCblDias/2,-(batBoxDims.y/2-batBoxCblPos.y)/2]) square([batBoxCblDias*2,batBoxDims.y/2-batBoxCblPos.y],true);
         }
       //Button Window
-      translate([batBoxBtnPos.z,0,-batBoxBtnPos.x]) rotate([90,0,0]) 
+      *translate([batBoxBtnPos.z,0,-batBoxBtnPos.x]) rotate([90,0,0]) 
         linear_extrude(hldrBxDims.y/2+fudge) offset(hldr2BtnSpcng) square([batBoxBtnDims.z,batBoxBtnDims.x],true);
+      translate([batBoxBtnPos.z,-hldrBxDims.y/2+hldrWallThck,-batBoxBtnPos.x]) rotate([90,90,0]) bvldSlot();
       //Button cutout channel
       translate([batBoxBtnPos.z,-batBoxDims.y/2,-batBoxBtnPos.x]) rotate([0,90,0])
         linear_extrude(hldrBxDims.z/2-batBoxBtnPos.z+fudge) offset(hldr2BoxSpcng) square([batBoxBtnDims.x,batBoxBtnDims.y*2],true);
@@ -117,11 +118,17 @@ module semiRndSquare(size, rad){
   translate([(size.x-rad)/2,0]) square([rad,size.y],true);
 }
 
-*bvldSlot();
-module bvldSlot(size=[5,10,2], rad=1){
-  rotate_extrude(angle=90) translate([rad,0]) difference(){
-    square(size.z);
-    circle(size.z);
-  }
 
+module bvldSlot(size=[5,10,2], rad=1){
+  difference(){
+    translate([0,0,-fudge/2]) linear_extrude(size.z+fudge) offset(rad+size.z) square([size.x-rad*2,size.y-rad*2],true);
+    for (mx=[0,1],my=[0,1])
+    mirror([0,my]) mirror([mx,0]) 
+      translate([size.x/2-rad,size.y/2-rad,0]) rotate_extrude(angle=90) translate([rad+size.z,0]) 
+        circle(size.z);
+    for (ix=[-1,1])
+      translate([ix*(size.x/2+size.z),0,0]) rotate([90,0,0]) cylinder(r=size.z,h=size.y-rad*2,center=true);
+    for (iy=[-1,1])
+      translate([0,iy*(size.y/2+size.z),0]) rotate([0,90,0]) cylinder(r=size.z,h=size.x-rad*2,center=true);
+  }
 }  

@@ -41,6 +41,31 @@
             "showBox": "true",
             "showHldr": "true",
             "wndwFrmThck": "19"
+        },
+        "Neue Parameter Liste3": {
+            "batBoxBtnDims": "[4, 1.5, 7.5]",
+            "batBoxBtnPos": "[-29, -9.5, 21.75]",
+            "batBoxCblDias": "1.5",
+            "batBoxCblPos": "[-34, -2.1, -23.75]",
+            "batBoxConDia": "5.7999999999999998",
+            "batBoxConLen": "10.6",
+            "batBoxDims": "[68, 19, 64.5]",
+            "batBoxRad": "2",
+            "batBoxWallThck": "2",
+            "cblSpoolHght": "44",
+            "cblSpoolRad": "3",
+            "cblSpoolThck": "10",
+            "hldr2BoxSpcng": "0.29999999999999999",
+            "hldr2BtnSpcng": "0.5",
+            "hldr2CblSpcng": "0.5",
+            "hldrBldLen": "15",
+            "hldrBldThck": "1.2",
+            "hldrHookWdth": "40",
+            "hldrOutRad": "0.5",
+            "hldrWallThck": "2",
+            "showBox": "false",
+            "showHldr": "true",
+            "wndwFrmThck": "19"
         }
     }
 }
