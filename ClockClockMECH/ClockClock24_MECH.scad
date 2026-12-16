@@ -21,7 +21,12 @@ handThck=2;
 handTopAng=-90;
 handBotAng=120;
 handIdleAng=-135;
-
+handWithMagnet=true;
+handMagnetTopPos=14;
+handMagnetBotPos=29;
+handMagnetDiameter=2;
+handMagnetLength=8;
+handMagnetSpcng=0.1;
 
 //spacing between moving parts
 handSpcng=0.2;
@@ -91,7 +96,7 @@ topHandLngth=clockDia/2-clock2TopHandSpcng;
 botHandLngth=clockDia/2-clock2BotHandSpcng;
 echo(str("Hand Lengths: Top: ",topHandLngth, ", Bottom: ",botHandLngth));
 
-topShaftDia=1.6;
+topShaftDia=1.70;
 topShaftLngth=6.2;
 topShaftZOffset=17.4;
 
@@ -110,7 +115,7 @@ usbCYOffset=45;
 //bottom to top
 layerThck=[3,12,3,6,8];
 layerCol=["RosyBrown","Tan","BurlyWood","grey","ivory"];
-handCol="black";
+handCol="red";
 
 //distance between hangers
 hangerYPos=-40;
@@ -602,6 +607,7 @@ module topHand(){
   ovThck=handThck+shaftLen;
   handOffset= [0,0,-handThck+minFloorThck];
   
+   difference(){
   translate(handOffset) difference(){
     union(){
       linear_extrude(handThck) 
@@ -611,7 +617,9 @@ module topHand(){
     }
     translate([0,0,-shaftLen-fudge]) cylinder(d=topShaftDia,h=shaftLen+handThck-minFloorThck+fudge);
   }
-    
+  if(handWithMagnet == true)
+      color("green",1.0)rotate([0,90,0])translate([-handThck+4.5,0,handMagnetTopPos])cube(size=[handMagnetDiameter,handMagnetDiameter+2*handMagnetSpcng,handMagnetLength+2*handMagnetSpcng],center=true);//cylinder(h=handMagnetLength+2*handMagnetSpcng,d=handMagnetDiameter+handMagnetSpcng,center=true);
+    }
   
   
 }
@@ -621,7 +629,8 @@ module bottomHand(){
     shaftLen=botShaftLngth;
     shaftDia=botShaftDia+2*minWallThck;
     handZOffset=topShaftLngth+minFloorThck-handThck*2-handZDist;  
-    
+    difference(){
+    union(){
     //shaftAdapter
     translate([0,0,-shaftLen]) linear_extrude(shaftLen) difference(){
       circle(d=shaftDia);
@@ -640,9 +649,16 @@ module bottomHand(){
     }
     
     //hand
-    translate([0,0,handZOffset]) linear_extrude(handThck) difference(){
+    translate([0,0,handZOffset]) linear_extrude(handThck) 
+    difference(){
       handShape(botHandLngth);
+        
       circle(d=topShaftDia+(minWallThck+handSpcng)*2);
+        
+    }
+    }
+          if(handWithMagnet == true)
+      color("green",1.0)rotate([0,90,0])translate([(handThck/2)-handZOffset-2.1,0,handMagnetBotPos])cube(size=[handMagnetDiameter,handMagnetDiameter+2*handMagnetSpcng,handMagnetLength+2*handMagnetSpcng],center=true);
     }
 }
 
